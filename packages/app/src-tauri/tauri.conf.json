@@ -157,10 +157,9 @@
     "updater": {
       "active": true,
       "endpoints": [
-        "https://dl.bettersageread.cn/latest.json",
-        "https://github.com/Feplus2/better-sageread/releases/latest/download/latest.json"
+        "https://github.com/jscs123721/better-sageread/releases/latest/download/latest.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxOUVFQTc0MDI0NzM0OEMKUldTTU5FY0NkT3Fld1kzUVNLVzFnSXFBeWpvcktCWWZnOUVZZTN0VGJLY05NckxDbDZCSFNnQlUK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFOTcyMjEzOTBFMkMzRDgKUldUWXcrS1FFeUtYYnIyVXNZTVB6TGZDM3RFdWFwRHhsc0MyY2F2bDI4OVZyb2V0RHFFOVlENlgK"
     }
   }
 }
