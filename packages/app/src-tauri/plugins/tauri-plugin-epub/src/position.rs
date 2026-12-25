@@ -392,10 +392,13 @@ pub(crate) fn html_href_to_md_rel(href: &str) -> Result<String, String> {
     Ok(replace_html_ext_with_md(&normalized))
 }
 
-/// 相对路径归一化：反斜杠转斜杠、去前导 ./ 与空段、拒绝 .. 段。
+/// 相对路径归一化：百分号解码、反斜杠转斜杠、去前导 ./ 与空段、拒绝 .. 段。
+///
+/// EPUBC 的 href 常带百分号编码（空格 %20、括号 %28%29），而 mdbook 落盘用解码后的
+/// 文件名，必须先解码再比对，否则 md 路径永远找不到（分块数为 0 的根因之一）。
 pub(crate) fn normalize_rel_path(path: &str) -> Result<String, String> {
-    let unified = path.trim().replace('\\', "/");
-    let mut segments: Vec<&str> = Vec::new();
+    let unified = decode_percent_path(path.trim()).replace('\\', "/");
+    let mut segments: Vec<String> = Vec::new();
     for segment in unified.trim_start_matches('/').split('/') {
         if segment.is_empty() || segment == "." {
             continue;
@@ -403,12 +406,19 @@ pub(crate) fn normalize_rel_path(path: &str) -> Result<String, String> {
         if segment == ".." {
             return Err(format!("非法路径（含 .. 段）: {}", path));
         }
-        segments.push(segment);
+        segments.push(segment.to_string());
     }
     if segments.is_empty() {
         return Err("空路径".to_string());
     }
     Ok(segments.join("/"))
+}
+
+/// href 百分号解码（非法 UTF-8 用替换字符兜底，不报错）
+pub(crate) fn decode_percent_path(path: &str) -> String {
+    percent_encoding::percent_decode_str(path)
+        .decode_utf8_lossy()
+        .into_owned()
 }
 
 /// .xhtml / .html（大小写不敏感）扩展名替换为 .md
@@ -717,6 +727,13 @@ mod tests {
         // 空 / 只有 fragment
         assert!(html_href_to_md_rel("").is_err());
         assert!(html_href_to_md_rel("#anchor").is_err());
+        // 百分号编码的 href（Calibre 产物）：解码后才是 mdbook 落盘文件名
+        assert_eq!(
+            html_href_to_md_rel("Luo%20Ji%20Xue%20Dao%20Lun%20%28Di%2015Ban%20%29_split_000.html").unwrap(),
+            "Luo Ji Xue Dao Lun (Di 15Ban )_split_000.md"
+        );
+        // 解码后含 .. 段仍需拒绝（防编码绕过路径校验）
+        assert!(html_href_to_md_rel("%2E%2E/etc/passwd.xhtml").is_err());
     }
 
     // ---- UTF-8 字符窗口切分 ----

@@ -103,11 +103,20 @@ impl<'a> BM25Search<'a> {
         )?;
 
         let stats = stmt.query_row([], |row| {
+            // 空表时 AVG(...) 返回 NULL，直接 get::<f64> 会报
+            // "Invalid column type Null at index: 1, name: avg_length"
+            let total_docs = row.get::<_, i64>(0)? as usize;
+            let avg_doc_length = row.get::<_, Option<f64>>(1)?.unwrap_or(0.0) as f32;
             Ok(BM25Stats {
-                total_docs: row.get::<_, i64>(0)? as usize,
-                avg_doc_length: row.get::<_, f64>(1)? as f32,
+                total_docs,
+                avg_doc_length,
             })
         })?;
+
+        // 空库不写缓存：否则下次检索命中陈旧的全零统计
+        if stats.total_docs == 0 || stats.avg_doc_length <= 0.0 {
+            return Ok(stats);
+        }
 
         // 缓存统计信息
         self.cache_stats(&stats)?;

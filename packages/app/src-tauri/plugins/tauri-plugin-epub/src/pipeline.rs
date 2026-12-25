@@ -427,6 +427,15 @@ where
 
     log::info!("流水线处理完成：共计 {} 个分片已处理", total_processed_chunks);
 
+    // 0 分块一律视为失败：TOC 与磁盘 md 对不上（路径编码/结构异常）或正文为空时，
+    // 旧逻辑会带着 chunkCount=0 返回成功，直到检索才以空表报错暴露
+    if total_processed_chunks == 0 {
+        anyhow::bail!(
+            "未生成任何分块：TOC 解析出 {} 个 md 文件，但均未找到或无有效文本，请检查书籍文件是否完整",
+            total_files
+        );
+    }
+
     Ok(ProcessReport {
         db_path,
         book_title: epub_content.title,
@@ -524,8 +533,8 @@ fn build_spine_fallback_toc(epub_path: &Path, src_root: &Path) -> Result<Vec<Fla
             continue;
         };
         let page_path = page_path.to_string_lossy().replace('\\', "/");
-        let page_path = page_path.trim_start_matches('/');
-        let md_src = crate::position::replace_html_ext_with_md(page_path);
+        let page_path = crate::position::decode_percent_path(page_path.trim_start_matches('/'));
+        let md_src = crate::position::replace_html_ext_with_md(&page_path);
         let title = std::fs::read_to_string(src_root.join(&md_src))
             .ok()
             .and_then(|content| first_atx_heading_title(&content))

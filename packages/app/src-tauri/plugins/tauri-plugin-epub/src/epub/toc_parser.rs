@@ -1,4 +1,5 @@
 use roxmltree::{Document, Node};
+use percent_encoding::percent_decode_str;
 use std::path::{Path, PathBuf};
 use regex::Regex;
 
@@ -178,6 +179,10 @@ pub fn flatten_toc(toc_nodes: &[TocNode]) -> Vec<FlatTocNode> {
             } else {
                 md_src
             };
+
+            // href 可能带百分号编码（Calibre 常见：空格 %20、括号 %28%29），
+            // 而 mdbook 落盘用的是解码后的文件名，不解码会导致所有 md 都找不到
+            let md_src = percent_decode_str(&md_src).decode_utf8_lossy().to_string();
 
             // 构建当前节点的完整层级路径
             let mut current_path = parent_path.to_vec();
