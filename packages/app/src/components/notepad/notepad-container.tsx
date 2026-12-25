@@ -99,7 +99,7 @@ export const NotepadContainer = ({ bookId }: NotepadContainerProps) => {
     <div className="flex h-full flex-col bg-background">
       <NotepadHeader tab={tab} onTabChange={setTab} />
       {/* 批次 5：key={tab} 让切 tab 时容器重挂载 → 进场动画重播（motion-enter-slide-up，token 驱动） */}
-      <div key={tab} className="motion-enter-slide-up flex-1 overflow-hidden">
+      <div key={tab} className="motion-enter-slide-up flex min-h-0 flex-1 flex-col overflow-hidden">
         {tab === "annotations" ? <NotepadContent bookId={bookId} /> : <BookNotes bookId={bookId} />}
       </div>
     </div>

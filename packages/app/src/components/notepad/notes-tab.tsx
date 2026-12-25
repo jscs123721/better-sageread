@@ -609,7 +609,7 @@ export function NotesTab({ bookId, bookTitle, currentLocation, tocItems, onLocat
           </p>
         </div>
       ) : (
-        <div className="flex-1 space-y-2 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
           {notes.map((note) => (
             <NoteCard
               key={note.id}
