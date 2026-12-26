@@ -1672,6 +1672,20 @@ const PaperReader = forwardRef<PaperReaderHandle, PaperReaderProps>(function Pap
     [paperDir, scrollToFragment],
   );
 
+  // react-markdown 每次渲染都会重新解析整篇文档，标题等局部状态变化时复用已创建的元素。
+  const markdownContent = useMemo(
+    () => (
+      <ReactMarkdown
+        remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath]}
+        rehypePlugins={[rehypeRaw, rehypeMathSourceAttr, rehypeKatex, rehypeSlug, rehypeDelTilde]}
+        components={components}
+      >
+        {renderedBody}
+      </ReactMarkdown>
+    ),
+    [components, renderedBody],
+  );
+
   // C2 AI 标亮：侧栏"AI 重点"生成时的批量 quote → 锚点换算（在当前渲染 DOM 上同步执行）
   const locateQuotes = useCallback((quotes: string[]): (PaperHighlightLocation | null)[] => {
     const container = contentRef.current;
@@ -2286,13 +2300,7 @@ const PaperReader = forwardRef<PaperReaderHandle, PaperReaderProps>(function Pap
           }}
         >
           {hasMetadata && <MetadataBlock metadata={metadata} viewMode={viewMode} translatedMeta={translatedMeta} />}
-          <ReactMarkdown
-            remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath]}
-            rehypePlugins={[rehypeRaw, rehypeMathSourceAttr, rehypeKatex, rehypeSlug, rehypeDelTilde]}
-            components={components}
-          >
-            {renderedBody}
-          </ReactMarkdown>
+          {markdownContent}
         </div>
         {showJumpBack && (
           <div className="pointer-events-none sticky bottom-0 z-20 h-0">
