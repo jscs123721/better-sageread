@@ -11,8 +11,8 @@ const ENGINE_OPTIONS: { value: BookConvertEngine; label: string; hint: string }[
 ];
 
 const PAPER_ENGINE_OPTIONS: { value: PaperConvertEngine; label: string; hint: string }[] = [
-  { value: "mineru", label: "MinerU VLM", hint: "论文默认选项，使用 MinerU 云端 vlm 接口" },
-  { value: "paddleocr", label: "PaddleOCR", hint: "使用百度 AI Studio 异步解析，具体模型由转换器配置" },
+  { value: "mineru", label: "MinerU VLM", hint: "推荐：公式/图注/大图完整性最优，免费 1000 页/日；使用 MinerU 云端 VLM 接口" },
+  { value: "paddleocr", label: "PaddleOCR", hint: "速度更快、免费 3000 页/日；百度 AI Studio 异步解析（PaddleOCR-VL-1.8），复杂公式场景以 MinerU VLM 为准" },
 ];
 
 const ENGINE_LABELS: Record<string, string> = {
