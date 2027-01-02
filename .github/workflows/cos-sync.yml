@@ -110,6 +110,12 @@ jobs:
           TENCENT_COS_SECRET_KEY: ${{ secrets.TENCENT_COS_SECRET_KEY }}
         run: |
           set -e
+          # Fork 未配置腾讯云 COS 密钥时优雅跳过：Fork 不继承上游 Secrets，
+          # 桶与 dl.bettersageread.cn 属于上游官方流水线，不应用 Fork 构建覆盖。
+          if [ -z "$TENCENT_COS_SECRET_ID" ] || [ -z "$TENCENT_COS_SECRET_KEY" ]; then
+            echo "::notice::TENCENT_COS_SECRET_ID / TENCENT_COS_SECRET_KEY 未配置，跳过 COS/CDN 同步"
+            exit 0
+          fi
           shopt -s nullglob
           files=(assets/*)
           if [ ${#files[@]} -eq 0 ]; then echo "no binary assets, nothing to upload"; exit 0; fi
@@ -142,6 +148,10 @@ jobs:
           TENCENT_COS_SECRET_ID: ${{ secrets.TENCENT_COS_SECRET_ID }}
           TENCENT_COS_SECRET_KEY: ${{ secrets.TENCENT_COS_SECRET_KEY }}
         run: |
+          if [ -z "$TENCENT_COS_SECRET_ID" ] || [ -z "$TENCENT_COS_SECRET_KEY" ]; then
+            echo "::notice::腾讯云密钥未配置，跳过 CDN 缓存刷新"
+            exit 0
+          fi
           pip install -q tencentcloud-sdk-python-cdn
           python - <<'EOF'
           import os
@@ -170,6 +180,10 @@ jobs:
           TENCENT_COS_SECRET_KEY: ${{ secrets.TENCENT_COS_SECRET_KEY }}
         run: |
           set -e
+          if [ -z "$TENCENT_COS_SECRET_ID" ] || [ -z "$TENCENT_COS_SECRET_KEY" ]; then
+            echo "::notice::腾讯云密钥未配置，跳过 COS 旧包清理"
+            exit 0
+          fi
           shopt -s nullglob
           files=(assets/*)
           if [ ${#files[@]} -eq 0 ]; then exit 0; fi
